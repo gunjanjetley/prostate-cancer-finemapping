@@ -47,7 +47,7 @@ or one step at a time:
 | Step | Command | What it does | Main output |
 | --- | --- | --- | --- |
 | 1 | `bash scripts/01_download.sh` | download EUR and AFR summary statistics | `data/raw/{EUR,AFR}.tsv.gz` |
-| 2 | `python scripts/02_clean.py` | standard columns, SNVs only, drop bad rows, variant keys | `data/clean/*_clean.tsv.gz` |
+| 2 | `python scripts/02_clean.py` | standard columns, SNVs only, drop bad rows (read in chunks to limit memory) | `data/clean/*_clean.pkl` |
 | 3 | `python scripts/03_define_loci.py` | European loci: P < 5e-8, one lead per ±500 kb | `results/loci.tsv` |
 | 4 | `python scripts/04_finemap.py` | ABF fine-mapping + 95% credible sets, per locus and ancestry | `results/finemap_summary.tsv`, `results/credible_sets.tsv` |
 | 5 | `python scripts/05_compare.py` | compare set size and overlap; Wilcoxon signed-rank test | `results/comparison.tsv`, `results/comparison_summary.tsv` |

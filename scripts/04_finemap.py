@@ -12,7 +12,7 @@ that locus: with no signal every variant gets a similar PP and the "set" is just
 most of the window. So a locus is fine-mapped in an ancestry only if its best
 P value there is below SIGNAL_P. Loci without a signal are recorded as such.
 
-Input : results/loci.tsv, data/clean/{EUR,AFR}_clean.tsv.gz
+Input : results/loci.tsv, data/clean/{EUR,AFR}_clean.pkl
 Output: results/finemap_summary.tsv   one row per locus x ancestry
         results/credible_sets.tsv     every variant in every 95% credible set
 
@@ -24,7 +24,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from gwas_utils import abf_finemap  # noqa: E402
+from gwas_utils import abf_finemap, load_clean, make_key, rsid_text  # noqa: E402
 
 PRIOR_W = 0.04      # prior variance of true log OR (Wakefield 2009)
 COVERAGE = 0.95     # credible-set coverage
@@ -34,10 +34,12 @@ loci = pd.read_csv("results/loci.tsv", sep="\t", dtype={"chr": str})
 
 summary_rows, cs_rows = [], []
 for anc in ["EUR", "AFR"]:
-    data = pd.read_csv(f"data/clean/{anc}_clean.tsv.gz", sep="\t", dtype={"chr": str})
+    data = load_clean(anc)
     for _, loc in loci.iterrows():
-        window = data[(data["chr"] == loc["chr"]) &
-                      (data["pos"] >= loc["start"]) & (data["pos"] <= loc["end"])]
+        window = data[(data["chr"] == str(loc["chr"])) &
+                      (data["pos"] >= loc["start"]) & (data["pos"] <= loc["end"])].copy()
+        window["key"] = make_key(window)
+        window["rsid"] = rsid_text(window["rsnum"].values)
         row = {"locus_id": loc["locus_id"], "ancestry": anc, "n_variants": len(window)}
 
         if len(window) == 0 or window["p"].min() >= SIGNAL_P:
@@ -53,15 +55,14 @@ for anc in ["EUR", "AFR"]:
             "min_p": window["p"].min(),
             "cs_size": len(cs),
             "top_key": top["key"],
-            "top_rsid": top.get("rsid"),
+            "top_rsid": top["rsid"],
             "top_pp": top["pp"],
         })
         summary_rows.append(row)
 
         cs = cs.assign(locus_id=loc["locus_id"], ancestry=anc)
-        cs_rows.append(cs[["locus_id", "ancestry", "key", "rsid", "chr", "pos", "p", "pp"]
-                          if "rsid" in cs.columns else
-                          ["locus_id", "ancestry", "key", "chr", "pos", "p", "pp"]])
+        cs_rows.append(cs[["locus_id", "ancestry", "key", "rsid", "chr", "pos", "p", "pp"]])
+    del data
     print(f"[{anc}] fine-mapped {sum(r['has_signal'] for r in summary_rows if r['ancestry'] == anc)} "
           f"of {len(loci)} loci (signal threshold P < {SIGNAL_P:g})")
 

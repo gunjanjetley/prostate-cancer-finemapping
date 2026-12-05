@@ -57,7 +57,7 @@ The pipeline has seven steps. Each step names what it does, why, and the file it
 2. **Clean and harmonise the two files.**
    - Do: keep the needed columns; drop variants with missing beta or SE; keep single-nucleotide variants only; give each variant an ID of chr:pos:allele1:allele2.
    - Why: the same variant must get the same ID in both files. Strand-ambiguous SNPs (A/T, C/G) are kept: fine-mapping uses only z², so allele orientation doesn't matter, and dropping them would remove rs72725854 (an A/T SNP).
-   - Output: `data/clean/EUR_clean.tsv.gz`, `data/clean/AFR_clean.tsv.gz`
+   - Output: `data/clean/EUR_clean.pkl`, `data/clean/AFR_clean.pkl`
 3. **Define the loci from the European data.**
    - Do: take variants with P < 5×10⁻⁸ in the European file; pick the most significant one; draw a ±500 kb window around it; remove everything in that window; repeat until no significant variants remain.
    - Why: one region per independent signal, without needing an LD reference panel (distance-based clumping).
