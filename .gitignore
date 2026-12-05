@@ -1,6 +1,7 @@
 # Large data files are downloaded by scripts/01_download.sh, not stored in git
 data/raw/*
 data/clean/*
+*.part
 !data/raw/.gitkeep
 !data/clean/.gitkeep
 
