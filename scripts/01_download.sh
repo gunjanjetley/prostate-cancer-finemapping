@@ -9,7 +9,8 @@
 # forward strand, standard column names.
 #
 # Speed: the EBI server limits the speed of each single connection, so each file
-# is downloaded in N_PARTS byte ranges at the same time and then joined. The
+# is downloaded in N_PARTS byte ranges at the same time and then joined. Stalled
+# pieces are resumed automatically, and an interrupted run continues where it stopped. The
 # joined file is checked with `gzip -t` so a broken download is never used.
 # If the server does not allow ranges, it falls back to a normal download.
 #
@@ -39,9 +40,27 @@ remote_size () {
     | awk 'tolower($1)=="content-length:" {n=$2} END {print n}'
 }
 
+# Download one byte range [start, end] into a .part file, resuming if it stalls.
+# A connection slower than 1 KB/s for 30 s is dropped and the range is
+# re-requested from the first missing byte, so a stuck piece cannot hang forever.
+# Existing .part files from an interrupted run are kept and continued.
+fetch_part () {
+  local url="$1" part="$2" start="$3" end="$4" want have tries=0
+  want=$(( end - start + 1 ))
+  touch "$part"
+  while :; do
+    have="$(wc -c < "$part" | tr -d ' ')"
+    if [ "$have" -ge "$want" ]; then return 0; fi
+    tries=$(( tries + 1 ))
+    if [ "$tries" -gt 40 ]; then return 1; fi
+    curl -sL --fail --speed-limit 1024 --speed-time 30 \
+         -r "$(( start + have ))-$end" "$url" >> "$part" || sleep 5
+  done
+}
+
 # Download one file in N_PARTS parallel byte ranges, then join them in order.
 parallel_download () {
-  local url="$1" dest="$2" size chunk i start end pids=()
+  local url="$1" dest="$2" size chunk i start end pids=() reporter got
   size="$(remote_size "$url")"
   if [ -z "$size" ] || [ "$size" -le 0 ]; then return 1; fi
   echo "    size: $((size / 1024 / 1024)) MB, downloading in $N_PARTS parts at once"
@@ -49,18 +68,28 @@ parallel_download () {
   for ((i = 0; i < N_PARTS; i++)); do
     start=$(( i * chunk ))
     end=$(( start + chunk - 1 )); [ "$end" -ge "$size" ] && end=$(( size - 1 ))
-    $CURL -r "$start-$end" -o "$dest.part$i" "$url" &
+    fetch_part "$url" "$dest.part$i" "$start" "$end" &
     pids+=($!)
   done
-  for p in "${pids[@]}"; do wait "$p" || return 1; done
+  # Print progress every 30 s while the parts download
+  ( while sleep 30; do
+      got="$(wc -c "$dest".part* 2>/dev/null | tail -n 1 | awk '{print $1}')"
+      echo "    ... $(( got / 1024 / 1024 )) of $(( size / 1024 / 1024 )) MB"
+    done ) &
+  reporter=$!
+  local ok=0
+  for p in "${pids[@]}"; do wait "$p" || ok=1; done
+  kill "$reporter" 2>/dev/null || true
+  if [ "$ok" -ne 0 ]; then return 1; fi
   for ((i = 0; i < N_PARTS; i++)); do cat "$dest.part$i"; done > "$dest.tmp"
-  rm -f "$dest".part* 2>/dev/null || true
   # The joined file must have the full size and be a valid gzip file
   if [ "$(wc -c < "$dest.tmp" | tr -d ' ')" -ne "$size" ] || ! gzip -t "$dest.tmp" 2>/dev/null; then
-    echo "    parallel download incomplete or corrupt" >&2
+    echo "    joined file is incomplete or corrupt; delete $dest.part* and re-run" >&2
+    rm -f "$dest.tmp" 2>/dev/null || true
     return 1
   fi
   mv "$dest.tmp" "$dest"
+  rm -f "$dest".part* 2>/dev/null || true
 }
 
 # Normal single-connection download (fallback)
