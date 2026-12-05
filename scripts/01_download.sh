@@ -32,12 +32,20 @@ mkdir -p "$OUT"
 FILES="EUR:GCST90274714/harmonised/GCST90274714.h.tsv.gz
 AFR:GCST90274715/harmonised/GCST90274715.h.tsv.gz"
 
-CURL="curl -sL --fail --retry 5 --retry-delay 10 --retry-all-errors"
+CURL="curl -sL --fail --retry 5 --retry-delay 10 --retry-all-errors --connect-timeout 20 --speed-limit 1024 --speed-time 60"
 
-# File size in bytes from the server's headers (empty if unknown)
+# File size in bytes from the server's headers (empty if unknown).
+# Each request gives up after 20 s and is retried, so a slow server cannot hang it.
 remote_size () {
-  curl -sIL --retry 3 "$1" | tr -d '\r' \
-    | awk 'tolower($1)=="content-length:" {n=$2} END {print n}'
+  local n="" i
+  for i in 1 2 3 4 5 6; do
+    n="$(curl -sIL --connect-timeout 15 --max-time 20 "$1" | tr -d '\r' \
+         | awk 'tolower($1)=="content-length:" {n=$2} END {print n}')"
+    if [ -n "$n" ]; then break; fi
+    echo "    (server slow to answer, retry $i of 6)" >&2
+    sleep 5
+  done
+  echo "$n"
 }
 
 # Download one byte range [start, end] into a .part file, resuming if it stalls.
@@ -53,7 +61,7 @@ fetch_part () {
     if [ "$have" -ge "$want" ]; then return 0; fi
     tries=$(( tries + 1 ))
     if [ "$tries" -gt 40 ]; then return 1; fi
-    curl -sL --fail --speed-limit 1024 --speed-time 30 \
+    curl -sL --fail --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
          -r "$(( start + have ))-$end" "$url" >> "$part" || sleep 5
   done
 }
