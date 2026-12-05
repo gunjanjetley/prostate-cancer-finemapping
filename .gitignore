@@ -1,0 +1,11 @@
+# Large data files are downloaded by scripts/01_download.sh, not stored in git
+data/raw/*
+data/clean/*
+!data/raw/.gitkeep
+!data/clean/.gitkeep
+
+# Python / Jupyter / OS clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
