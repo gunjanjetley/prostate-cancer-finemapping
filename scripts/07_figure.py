@@ -61,8 +61,8 @@ axA.set_xscale("log")
 axA.set_yscale("log")
 axA.set_xlim(lim)
 axA.set_ylim(lim)
-# Plain-number ticks half a decade apart (1, 3, 10, 30, ...) so labels do not collide
-ticks = [t for t in [1, 3, 10, 30, 100, 300, 1000, 3000, 10000] if lim[0] <= t <= lim[1]]
+# Plain-number ticks one decade apart (1, 10, 100, ...) so labels do not collide
+ticks = [t for t in [1, 10, 100, 1000, 10000] if lim[0] <= t <= lim[1]]
 for axis in (axA.xaxis, axA.yaxis):
     axis.set_major_locator(FixedLocator(ticks))
     axis.set_major_formatter(FixedFormatter([f"{t:,}" for t in ticks]))
@@ -93,8 +93,9 @@ for ax, anc, name in [(axB1, "EUR", "European"), (axB2, "AFR", "African")]:
         ax.annotate("rs72725854 (T)", (hit["pos"].iloc[0] / 1e6, hy.iloc[0]),
                     xytext=(7, -3), textcoords="offset points", fontsize=8, color=INK)
     else:
-        ax.text(0.98, 0.88, "rs72725854 T allele\nnot in European data",
-                transform=ax.transAxes, ha="right", va="top", fontsize=8, color=QUIET)
+        # placed under the panel name, left of the 8q24 peaks
+        ax.text(0.01, 0.72, "rs72725854 T allele\nnot in European data",
+                transform=ax.transAxes, ha="left", va="top", fontsize=8, color=QUIET)
     ax.set_ylabel("−log10 P")
     ax.text(0.01, 0.9, name, transform=ax.transAxes, fontsize=8.5, color=INK,
             fontweight="bold", va="top")
@@ -102,6 +103,8 @@ chrom = region["chr"].iloc[0] if len(region) else "8"
 axB2.xaxis.set_major_locator(MaxNLocator(5))
 axB2.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:.1f}"))
 axB2.set_xlabel(f"Chromosome {chrom} position (Mb, GRCh38)")
+fig.text(0.56, -0.02, "−log10 P capped at 300 (P values below ~1e-300 are stored as 0).",
+         fontsize=7.5, color=QUIET, ha="left")
 plt.setp(axB1.get_xticklabels(), visible=False)
 axB1.set_title("B  8q24: an African-specific risk variant", loc="left",
                fontweight="bold", color=INK)
