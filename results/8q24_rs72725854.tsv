@@ -1,0 +1,5 @@
+ancestry	variant	status	pos	effect_allele	other_allele	eaf	beta	odds_ratio	se	p
+EUR	rs72725854 A/G	other allele at same site	127062570.0	G	A	0.017799999564886093	-0.1799	0.8353537426089034	0.0296	1.241e-09
+EUR	rs72725854 A/T	A/T risk variant ABSENT from file								
+AFR	rs72725854 A/T	African risk variant (A/T)	127062570.0	T	A	0.0608999989926815	0.8606	2.36457901557603	0.0237	5.91e-289
+AFR	rs72725854 A/G	other allele at same site	127062570.0	G	A	0.002099999925121665	-1.1618	0.31292241330005816	0.4978	0.0196

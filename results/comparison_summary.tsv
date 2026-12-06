@@ -1,0 +1,4 @@
+european_loci_total	loci	n_loci	median_cs_EUR	median_cs_AFR	AFR_smaller	equal	AFR_larger	sets_overlap	wilcoxon_p
+322	all loci with an AFR signal (P < 1e-6)	65	4.0	7.0	15	6	44	29	0.00048762020320063885
+322	strong AFR signal (P < 5e-8)	48	2.5	3.5	15	6	27	19	0.6070414233411883
+322	moderate AFR signal (5e-8 to 1e-6)	17	6.0	193.0	0	0	17	10	1.52587890625e-05

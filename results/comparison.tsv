@@ -1,0 +1,66 @@
+locus_id	cs_size_AFR	cs_size_EUR	min_p_AFR	afr_signal	n_shared_variants	sets_overlap	afr_vs_eur
+L001	1	4	5.91e-289	strong (P < 5e-8)	0	False	AFR smaller
+L002	6	1	2.512e-09	strong (P < 5e-8)	1	True	AFR larger
+L003	1	1	2.534e-19	strong (P < 5e-8)	1	True	equal
+L004	3	2	1.709e-46	strong (P < 5e-8)	0	False	AFR larger
+L005	1	1	5.91e-289	strong (P < 5e-8)	0	False	equal
+L007	9	1	9.433e-14	strong (P < 5e-8)	0	False	AFR larger
+L009	1	6	9.589e-25	strong (P < 5e-8)	1	True	AFR smaller
+L010	2	1	8.673e-16	strong (P < 5e-8)	1	True	AFR larger
+L011	1519	1	8.138e-07	moderate (5e-8 to 1e-6)	1	True	AFR larger
+L014	4	1	1.325e-15	strong (P < 5e-8)	1	True	AFR larger
+L015	4	2	3.561e-14	strong (P < 5e-8)	2	True	AFR larger
+L016	3	4	2.716e-18	strong (P < 5e-8)	3	True	AFR smaller
+L017	2	1	7.795e-21	strong (P < 5e-8)	1	True	AFR larger
+L018	3	1	2.357e-11	strong (P < 5e-8)	0	False	AFR larger
+L019	22	5	1.595e-10	strong (P < 5e-8)	1	True	AFR larger
+L024	2	1	8.566e-10	strong (P < 5e-8)	0	False	AFR larger
+L025	8	44	9.253e-09	strong (P < 5e-8)	0	False	AFR smaller
+L027	10	7	1.531e-17	strong (P < 5e-8)	6	True	AFR larger
+L028	28	18	2.349e-34	strong (P < 5e-8)	5	True	AFR larger
+L029	193	10	3.956e-07	moderate (5e-8 to 1e-6)	10	True	AFR larger
+L031	10	15	3.11e-10	strong (P < 5e-8)	4	True	AFR smaller
+L032	2	1	3.241e-10	strong (P < 5e-8)	0	False	AFR larger
+L033	63	1	1.018e-07	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L034	2	2	8.853e-17	strong (P < 5e-8)	0	False	equal
+L035	8	2	1.461e-08	strong (P < 5e-8)	0	False	AFR larger
+L036	3745	7	8.877e-07	moderate (5e-8 to 1e-6)	7	True	AFR larger
+L037	3	2	5.178e-09	strong (P < 5e-8)	0	False	AFR larger
+L038	894	2	3.746e-07	moderate (5e-8 to 1e-6)	2	True	AFR larger
+L039	1	2	1.647e-11	strong (P < 5e-8)	0	False	AFR smaller
+L040	3	3	1.553e-10	strong (P < 5e-8)	2	True	equal
+L041	7	13	9.799e-09	strong (P < 5e-8)	0	False	AFR smaller
+L054	4	1	5.487e-12	strong (P < 5e-8)	0	False	AFR larger
+L055	14	6	7.614e-09	strong (P < 5e-8)	5	True	AFR larger
+L056	9	30	9.595e-24	strong (P < 5e-8)	0	False	AFR smaller
+L059	1	11	3.751e-14	strong (P < 5e-8)	0	False	AFR smaller
+L063	41	6	1.577e-09	strong (P < 5e-8)	4	True	AFR larger
+L064	1813	2	5.584e-07	moderate (5e-8 to 1e-6)	2	True	AFR larger
+L066	1	12	7.127e-23	strong (P < 5e-8)	0	False	AFR smaller
+L084	2151	8	6.594e-07	moderate (5e-8 to 1e-6)	8	True	AFR larger
+L085	2	1	1.461e-08	strong (P < 5e-8)	0	False	AFR larger
+L093	185	1	3.002e-07	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L098	1	10	5.342e-14	strong (P < 5e-8)	0	False	AFR smaller
+L103	1847	33	6.302e-07	moderate (5e-8 to 1e-6)	30	True	AFR larger
+L111	12	11	3.939e-10	strong (P < 5e-8)	1	True	AFR larger
+L112	37	28	1.71e-08	strong (P < 5e-8)	0	False	AFR larger
+L124	3	2	7.517e-15	strong (P < 5e-8)	0	False	AFR larger
+L125	28	75	1.593e-12	strong (P < 5e-8)	11	True	AFR smaller
+L132	4	1	7.589e-13	strong (P < 5e-8)	0	False	AFR larger
+L134	26	19	4.001e-07	moderate (5e-8 to 1e-6)	7	True	AFR larger
+L138	7	1	8.037e-15	strong (P < 5e-8)	0	False	AFR larger
+L144	1	1	1.647e-11	strong (P < 5e-8)	0	False	equal
+L149	14	2	2.481e-08	strong (P < 5e-8)	1	True	AFR larger
+L151	2513	7	8.722e-07	moderate (5e-8 to 1e-6)	7	True	AFR larger
+L154	42	3	4.716e-07	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L155	1359	10	7.165e-07	moderate (5e-8 to 1e-6)	10	True	AFR larger
+L178	58	52	1.122e-09	strong (P < 5e-8)	12	True	AFR larger
+L191	2	14	8.599e-16	strong (P < 5e-8)	0	False	AFR smaller
+L201	7	11	1.115e-08	strong (P < 5e-8)	0	False	AFR smaller
+L258	5	4	6.659e-16	strong (P < 5e-8)	0	False	AFR larger
+L268	157	5	3.002e-07	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L276	1	1	4.763e-73	strong (P < 5e-8)	0	False	equal
+L282	82	6	3.414e-07	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L283	38	10	2.122e-07	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L290	31	1	8.755e-08	moderate (5e-8 to 1e-6)	0	False	AFR larger
+L315	1	13	4.3e-15	strong (P < 5e-8)	0	False	AFR smaller
