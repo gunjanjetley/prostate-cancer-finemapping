@@ -16,12 +16,23 @@
 #
 # Usage (from the repository root):   bash scripts/01_download.sh
 # Output: data/raw/EUR.tsv.gz, data/raw/AFR.tsv.gz
+#         (skipped if both files are already in ~/P00_Final_Project_Data)
 #
 # If your computer cannot reach the EBI server (some cloud workspaces block it),
 # download the two URLs in a web browser, rename them EUR.tsv.gz and AFR.tsv.gz,
 # and put them in data/raw/. This script then skips the download.
 # =============================================================================
 set -euo pipefail
+
+# The course keeps project data in the CoCalc folder ~/P00_Final_Project_Data.
+# If both files are already there, there is nothing to download: step 2 reads them
+# from that folder directly.
+COURSE_DIR="$HOME/P00_Final_Project_Data"
+if [ -s "$COURSE_DIR/EUR.tsv.gz" ] && [ -s "$COURSE_DIR/AFR.tsv.gz" ]; then
+  echo "Found EUR.tsv.gz and AFR.tsv.gz in $COURSE_DIR - no download needed."
+  echo "Done. Next: python scripts/02_clean.py"
+  exit 0
+fi
 
 BASE="https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90274001-GCST90275000"
 OUT="data/raw"

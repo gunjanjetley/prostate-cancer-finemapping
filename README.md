@@ -27,32 +27,51 @@ multi-ancestry prostate cancer GWAS, downloaded from the
 | European | [GCST90274714](https://www.ebi.ac.uk/gwas/studies/GCST90274714) | defines loci; fine-mapped |
 | African | [GCST90274715](https://www.ebi.ac.uk/gwas/studies/GCST90274715) | fine-mapped at the same loci |
 
-`scripts/01_download.sh` downloads both files (harmonised version, GRCh38, when available).
-They are not stored in this repository because of their size. No individual-level data is used.
+### Where the data is (CoCalc)
 
-## How to run
+For grading, both files are stored in the course CoCalc data folder:
 
-Requires Python 3.8+ and bash. From the repository root:
-
-```bash
-git clone https://github.com/<your-username>/prostate-cancer-finemapping.git
-cd prostate-cancer-finemapping
-pip install -r requirements.txt
-
-bash run_all.sh            # runs steps 1-7 in order
+```
+~/P00_Final_Project_Data/EUR.tsv.gz   (GCST90274714 harmonised, ~640 MB)
+~/P00_Final_Project_Data/AFR.tsv.gz   (GCST90274715 harmonised, ~650 MB)
 ```
 
-or one step at a time:
+**The code reads them from that folder directly; nothing needs to be moved.** If the folder
+does not have them, `scripts/01_download.sh` downloads both files from the GWAS Catalog into
+`data/raw/` instead (about 15-30 min, depending on the server). No individual-level data is used.
+
+## How to run (on CoCalc)
+
+From a CoCalc terminal, in the home folder:
+
+```bash
+cd ~
+git clone https://github.com/gunjanjetley/prostate-cancer-finemapping.git
+cd prostate-cancer-finemapping
+pip install -r requirements.txt      # pandas, numpy, scipy, matplotlib (already on CoCalc)
+bash run_all.sh                      # runs steps 1-7 in order, about 10 minutes
+```
+
+`run_all.sh` runs these scripts in order (each can also be run on its own, from the repository root):
 
 | Step | Command | What it does | Main output |
 | --- | --- | --- | --- |
-| 1 | `bash scripts/01_download.sh` | download EUR and AFR summary statistics | `data/raw/{EUR,AFR}.tsv.gz` |
+| 1 | `bash scripts/01_download.sh` | checks `~/P00_Final_Project_Data`; downloads the files only if they are missing | `data/raw/{EUR,AFR}.tsv.gz` (only if downloaded) |
 | 2 | `python scripts/02_clean.py` | standard columns, SNVs only, drop bad rows (read in chunks to limit memory) | `data/clean/*_clean.pkl` |
 | 3 | `python scripts/03_define_loci.py` | European loci: P < 5e-8, one lead per ±500 kb | `results/loci.tsv` |
 | 4 | `python scripts/04_finemap.py` | ABF fine-mapping + 95% credible sets, per locus and ancestry | `results/finemap_summary.tsv`, `results/credible_sets.tsv` |
-| 5 | `python scripts/05_compare.py` | compare set size and overlap; Wilcoxon signed-rank test | `results/comparison.tsv`, `results/comparison_summary.tsv` |
-| 6 | `python scripts/06_8q24.py` | 8q24 showcase around rs72725854 | `results/8q24_region.tsv` |
-| 7 | `python scripts/07_figure.py` | build the display item | `figures/figure1.png` |
+| 5 | `python scripts/05_compare.py` | compare set size and overlap, by African signal strength; Wilcoxon tests | `results/comparison.tsv`, `results/comparison_summary.tsv` (Table 1) |
+| 6 | `python scripts/06_8q24.py` | 8q24 showcase around rs72725854 (allele-aware) | `results/8q24_region.tsv`, `results/8q24_rs72725854.tsv` |
+| 7 | `python scripts/07_figure.py` | build the display item | **`figures/figure1.png`**, `figures/figure1.pdf` |
+
+Memory: step 2 peaks at about 3 GB; each cleaned table is about 1.1 GB.
+
+## Display item of merit (where it is written)
+
+**Figure 1 is written to `figures/figure1.png` (and `figures/figure1.pdf`) by step 7.**
+The numbers in the write-up's Table 1 are written to `results/comparison_summary.tsv` by step 5.
+Copies from the full run are already committed in `figures/` and `results/`, so they can be
+compared with a fresh run.
 
 ## Methods in brief
 
@@ -64,9 +83,24 @@ or one step at a time:
   locus; the 95% credible set is the smallest set of variants whose PPs sum to ≥ 0.95.
   A locus is fine-mapped in an ancestry only if its best P there is < 1×10⁻⁶.
 - **Comparison** (step 5): paired credible-set sizes (EUR vs AFR) compared with a Wilcoxon
-  signed-rank test; overlap = the two sets share at least one variant.
-- **Positive control** (step 6): rs72725854 at 8q24, an African-ancestry-specific risk variant
-  (~6% risk allele frequency, absent in other populations; Darst et al. 2020).
+  signed-rank test; overlap = the two sets share at least one variant. Because weaker signals
+  give wider credible sets, loci are also split by African signal strength: strong
+  (P < 5×10⁻⁸) vs moderate (5×10⁻⁸ to 10⁻⁶). This separates statistical power from LD.
+- **Positive control** (step 6): rs72725854 at 8q24, a tri-allelic site (A>G/T) whose T allele
+  (~6% frequency) is African-specific (Darst et al. 2020). It is matched on rsID *and* the
+  A/T allele pair, because the European file contains only the site's A/G form.
+
+## Main results
+
+| African signal at locus | Loci | Median 95% set size, EUR | Median 95% set size, AFR | Wilcoxon P |
+| --- | --- | --- | --- | --- |
+| All (P < 10⁻⁶) | 65 | 4 | 7 | 4.9×10⁻⁴ |
+| Strong (P < 5×10⁻⁸) | 48 | 2.5 | 3.5 | 0.61 |
+| Moderate (5×10⁻⁸ to 10⁻⁶) | 17 | 6 | 193 | 1.5×10⁻⁵ |
+
+African credible sets are wider only where the African signal is underpowered; where it is
+strong, resolution does not differ detectably from European data. The rs72725854 T allele
+(odds ratio 2.36, P = 5.9×10⁻²⁸⁹ in African ancestry data) is absent from the European data.
 
 ## Limitations
 
@@ -87,7 +121,8 @@ prostate-cancer-finemapping/
 ├── run_all.sh                runs steps 1-7
 ├── scripts/                  one script per step, run in numeric order
 ├── src/gwas_utils.py         shared functions: loading, cleaning, clumping, ABF fine-mapping
-├── data/raw, data/clean      created by steps 1-2 (not tracked in git)
+├── data/raw, data/clean      created by steps 1-2 (not tracked in git); raw data is read
+│                             from ~/P00_Final_Project_Data on CoCalc when present
 ├── results/                  tables created by steps 3-6
 └── figures/                  figure created by step 7
 ```

@@ -18,6 +18,8 @@ integers (rs72725854 -> 72725854). Text variant keys are only built for the few
 thousand variants inside each locus window.
 """
 
+import os
+
 import numpy as np
 import pandas as pd
 from scipy.special import logsumexp
@@ -152,6 +154,31 @@ def load_and_clean(path, chunksize=1_000_000):
     del ident, by_p, first, keep
     counts = {"rows_raw": n_raw, "rows_clean": len(df)}
     return df, counts
+
+
+# Where the raw (downloaded) files live. The course asks for data to be kept in the
+# CoCalc folder ~/P00_Final_Project_Data, so that folder is checked first; otherwise
+# the files downloaded by step 1 into data/raw are used. Setting the environment
+# variable RAW_DATA_DIR overrides both.
+COURSE_DATA_DIR = os.path.expanduser("~/P00_Final_Project_Data")
+RAW_FILE_NAMES = {   # accepted file names for each ancestry, in order of preference
+    "EUR": ["EUR.tsv.gz", "GCST90274714.h.tsv.gz"],
+    "AFR": ["AFR.tsv.gz", "GCST90274715.h.tsv.gz"],
+}
+
+
+def raw_file(anc):
+    """Path of the raw summary-statistics file for one ancestry ('EUR' or 'AFR')."""
+    folders = [os.environ.get("RAW_DATA_DIR"), COURSE_DATA_DIR, "data/raw"]
+    for folder in [f for f in folders if f]:
+        for name in RAW_FILE_NAMES[anc]:
+            path = os.path.join(folder, name)
+            if os.path.isfile(path):
+                return path
+    raise FileNotFoundError(
+        f"No {anc} file found. Put {RAW_FILE_NAMES[anc][0]} in {COURSE_DATA_DIR} "
+        "or run: bash scripts/01_download.sh"
+    )
 
 
 def load_clean(anc):
